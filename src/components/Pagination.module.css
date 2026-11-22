@@ -1,0 +1,38 @@
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-5);
+}
+
+.paginacion button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border: 2px solid var(--color-borde);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.paginacion button:hover {
+  text-decoration: underline;
+}
+
+/* La página actual se marca con fondo y negrita, no solo con color. */
+.paginacion button[aria-current="page"] {
+  background: var(--color-texto);
+  color: var(--color-superficie);
+  border-color: var(--color-texto);
+  font-weight: 700;
+}
+
+.paginacion button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: none;
+}

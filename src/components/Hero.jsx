@@ -1,11 +1,7 @@
 import { Link } from "react-router-dom";
-import datos from "../../db.json";
 
-function Hero() {
-  const disponibles = datos.viviendas.filter((v) => !v.adjudicada).length;
-  const abiertas = datos.convocatorias.filter((c) => c.estado === "abierta").length;
-  const provincias = new Set(datos.convocatorias.map((c) => c.provincia)).size;
-
+// Los datos llegan de la página (Home), que los pide a la API.
+function Hero({ disponibles = "–", abiertas = "–", provincias = "–" }) {
   return (
     <section className="hero">
       <h2>Tu casa, a un precio justo</h2>

@@ -13,6 +13,10 @@ function DwellingCard({ dwelling, variante = "rejilla" }) {
       <Rent dwelling={dwelling} />
       <EnergyBadge dwelling={dwelling} />
 
+      <Link to={`/viviendas/${dwelling.id}`}>
+        Ver ficha<span className="oculto"> de la vivienda {dwelling.referencia}</span>
+      </Link>
+
       {!dwelling.adjudicada && (
         <Link
           className="boton"

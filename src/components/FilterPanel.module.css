@@ -1,0 +1,30 @@
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--espacio-3);
+  margin: 0 0 var(--espacio-4);
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border: none;
+  border-radius: 12px;
+}
+
+.panel legend {
+  float: left;
+  width: 100%;
+  font-weight: 700;
+}
+
+.panel label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.aviso {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--color-texto-suave);
+}

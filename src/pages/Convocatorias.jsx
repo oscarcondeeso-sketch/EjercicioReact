@@ -2,8 +2,11 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import SearchBar from "../components/SearchBar.jsx";
 import ConvocatoriaList from "../components/ConvocatoriaList.jsx";
-import convocatorias from "../../db.json";
-import ordenar from "../components/ordenar.jsx";
+import StatusMessage from "../components/StatusMessage.jsx";
+import useFetch from "../hooks/useFetch.js";
+import { getConvocatorias } from "../api/api.js";
+import ordenar from "../utils/ordenar.js";
+import normalizar from "../utils/normalizar.js";
 
 
 function Convocatorias() {
@@ -12,13 +15,17 @@ function Convocatorias() {
   const [orden, setOrden] = useState("ninguno");
   const [vista, setVista] = useState("rejilla");
   const [convocatoria, setConvocatoria] = useState("");
+  const { datos, cargando, error, reintentar } = useFetch((signal) => getConvocatorias(signal));
 
+  if (cargando) return <StatusMessage tipo="cargando" titulo="Cargando convocatorias…" />;
+  if (error) return <StatusMessage tipo="error" onReintentar={reintentar} />;
 
-  const provincia = texto.trim().toLowerCase();
+  const convocatorias = { convocatorias: datos };
+  const provincia = normalizar(texto);
   const provincias = [...new Set(convocatorias.convocatorias.map((c) => c.provincia))].sort();
   const filtradas = convocatorias.convocatorias.filter((c) => {
     const coincideTexto = [c.id, c.provincia, c.codigo].some((d) =>
-      String(d).toLowerCase().includes(provincia),
+      normalizar(d).includes(provincia),
     );
     const coincideConvocatoria = convocatoria === "" || c.id === convocatoria;
     return coincideTexto && coincideConvocatoria;
@@ -54,7 +61,11 @@ function Convocatorias() {
         vista={vista}
         onVista={setVista}
       />
-      <ConvocatoriaList dwellings={ordenadas} vista={vista} />
+      {ordenadas.length === 0 ? (
+        <StatusMessage tipo="vacio" titulo="Ninguna convocatoria coincide con la búsqueda" />
+      ) : (
+        <ConvocatoriaList dwellings={ordenadas} vista={vista} />
+      )}
     </>
   );
 }

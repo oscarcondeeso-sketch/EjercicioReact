@@ -21777,33 +21777,7 @@
       "eficiencia": "B",
       "adjudicada": false,
       "descripcion": "Vivienda de 67 m² en València (Valencia). Tipología: 1 dormitorio."
-    },
-    {
-      "id": "7NiGPB6a6To"
-    },
-    {
-      "id": "7U1_-GX0Axg"
-    },
-    {
-      "id": "pHd83jj-MH0"
-    },
-    {
-      "id": "41n9ZyLDPlw"
-    },
-    {
-      "municipio": "Prueba",
-      "provincia": "Lugo",
-      "renta": 400,
-      "dormitorios": 2,
-      "id": "OakpfgqTMOg"
-    },
-    {
-      "id": "1HN-jikSxgs",
-      "municipio": "Prueba",
-      "provincia": "Lugo",
-      "renta": 400,
-      "dormitorios": 2
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json"
+  "solicitudes": []
 }

@@ -21,6 +21,7 @@ function Header() {
           <NavLink to="/viviendas">Buscar vivienda</NavLink>
           <NavLink to="/convocatorias">Convocatorias</NavLink>
           <NavLink to="/solicitud">Solicitud</NavLink>
+          <NavLink to="/mi-solicitud">Mi solicitud</NavLink>
         </nav>
       </div>
     </header>

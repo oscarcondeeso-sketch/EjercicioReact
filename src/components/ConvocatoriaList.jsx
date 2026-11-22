@@ -1,10 +1,10 @@
-import ConvocatoriaCard from './ConvocatoriaCard.jsx';
+import CallCard from './CallCard.jsx';
 
 function ConvocatoriaList({ dwellings, vista }) {
   return (
     <div className={vista === "lista" ? "ConvocatoriaList lista" : "ConvocatoriaList"}>
-      {dwellings.map(convocatorias => (
-        <ConvocatoriaCard key={convocatorias.id} dwelling={convocatorias} />
+      {dwellings.map(convocatoria => (
+        <CallCard key={convocatoria.id} convocatoria={convocatoria} />
       ))}
     </div>
   );

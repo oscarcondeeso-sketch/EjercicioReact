@@ -1,0 +1,31 @@
+.mensaje {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-5);
+  background: var(--color-superficie);
+  border-radius: 12px;
+  border-left: 6px solid var(--color-borde);
+  overflow-wrap: anywhere;
+}
+
+.titulo {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cargando {
+  border-left-style: dotted;
+}
+
+.vacio {
+  border-left-style: dashed;
+}
+
+.error {
+  border-left-color: var(--color-error);
+}
+.error .titulo {
+  color: var(--color-error);
+}

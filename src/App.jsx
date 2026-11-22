@@ -7,6 +7,7 @@ import Convocatorias from "./pages/Convocatorias.jsx";
 import ConvocatoriaPage from "./pages/ConvocatoriaPage.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import ProcesarSolicitud from "./pages/ProcesarSolicitud.jsx";
+import MiSolicitud from "./pages/MiSolicitud.jsx";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="convocatorias" element={<Convocatorias />} />
         <Route path="convocatorias/:id" element={<ConvocatoriaPage />} />
         <Route path="solicitud" element={<ProcesarSolicitud />} />
+        <Route path="mi-solicitud" element={<MiSolicitud />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

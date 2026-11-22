@@ -1,135 +1,104 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import datos from "../../db.json";
+import { useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import SolicitudForm from "../components/SolicitudForm.jsx";
+import StatusMessage from "../components/StatusMessage.jsx";
+import useFetch from "../hooks/useFetch.js";
+import useSeleccion from "../hooks/useSeleccion.js";
+import {
+  buscarSolicitudesPorDni,
+  crearSolicitud,
+  getConvocatorias,
+  getViviendasDeConvocatoria,
+  modificarSolicitud,
+} from "../api/api.js";
 
 function ProcesarSolicitud() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { estado, dispatch } = useSeleccion();
 
-  const [convocatoria, setConvocatoria] = useState(params.get("convocatoria") ?? "");
-  const [vivienda, setVivienda] = useState(params.get("vivienda") ?? "");
-  const [nombre, setNombre] = useState("");
-  const [dni, setDni] = useState("");
-  const [email, setEmail] = useState("");
-  const [telefono, setTelefono] = useState("");
-  const [enviada, setEnviada] = useState(false);
+  // El botón «Solicitar» de una tarjeta llega con ?convocatoria=X&vivienda=Y.
+  useEffect(() => {
+    const vivienda = params.get("vivienda");
+    const convocatoria = params.get("convocatoria");
+    if (vivienda && convocatoria) {
+      dispatch({ type: "anadir", vivienda: { id: vivienda, convocatoriaId: convocatoria } });
+      setParams({}, { replace: true });
+    }
+  }, [params, dispatch, setParams]);
 
-  const viviendas = datos.viviendas.filter(
-    (v) => String(v.convocatoriaId) === convocatoria && !v.adjudicada,
+  const convocatorias = useFetch((signal) => getConvocatorias(signal));
+  const viviendas = useFetch(
+    (signal) =>
+      estado.convocatoria ? getViviendasDeConvocatoria(estado.convocatoria, signal) : Promise.resolve([]),
+    [estado.convocatoria],
   );
 
-  const viviendaElegida = datos.viviendas.find((v) => v.id === vivienda);
+  async function enviar() {
+    const solicitud = {
+      dni: estado.datos.dni.toUpperCase().trim(),
+      convocatoriaId: Number(estado.convocatoria),
+      viviendas: estado.viviendas,
+      datos: { ...estado.datos, dni: estado.datos.dni.toUpperCase().trim() },
+      fecha: new Date().toISOString(),
+    };
 
-  function cambiarConvocatoria(valor) {
-    setConvocatoria(valor);
-    setVivienda("");
+    let guardada;
+    if (estado.editandoId) {
+      guardada = await modificarSolicitud(estado.editandoId, solicitud);
+    } else {
+      // Una sola solicitud por persona y convocatoria.
+      const previas = await buscarSolicitudesPorDni(solicitud.dni);
+      if (previas.some((s) => String(s.convocatoriaId) === estado.convocatoria)) {
+        throw new Error("Ya tienes una solicitud en esta convocatoria. Puedes modificarla en «Mi solicitud».");
+      }
+      guardada = await crearSolicitud(solicitud);
+    }
+
+    dispatch({ type: "enviada", id: guardada.id });
+    navigate("/mi-solicitud", { state: { recienEnviada: true } });
   }
 
-  function enviar(e) {
-    e.preventDefault();
-    setEnviada(true);
-  }
-
-  if (enviada) {
-    return (
-      <>
-        <title>Solicitud enviada · Teitos</title>
-        <section className="hero">
-          <h2>¡Solicitud enviada!</h2>
-          <p>
-            Gracias, {nombre}. Hemos recibido tu solicitud para la vivienda{" "}
-            <strong>{viviendaElegida?.referencia}</strong> en {viviendaElegida?.municipio}.
-          </p>
-          <p>Te escribiremos a {email} con el resultado.</p>
-        </section>
-      </>
+  let contenido;
+  if (convocatorias.cargando) {
+    contenido = <StatusMessage tipo="cargando" />;
+  } else if (convocatorias.error || viviendas.error) {
+    contenido = (
+      <StatusMessage
+        tipo="error"
+        onReintentar={() => {
+          convocatorias.reintentar();
+          viviendas.reintentar();
+        }}
+      />
+    );
+  } else {
+    const abiertas = convocatorias.datos.filter((c) => c.estado === "abierta");
+    contenido = (
+      <SolicitudForm
+        convocatorias={abiertas}
+        viviendasLibres={(viviendas.datos ?? []).filter((v) => !v.adjudicada)}
+        onEnviar={enviar}
+      />
     );
   }
 
   return (
     <>
-      <title>Procesar solicitud · Teitos</title>
-      <h2>Procesar solicitud</h2>
-
-      <form className="formulario" onSubmit={enviar}>
-        <fieldset>
-          <legend>Vivienda</legend>
-
-          <label>
-            Convocatoria
-            <select
-              value={convocatoria}
-              onChange={(e) => cambiarConvocatoria(e.target.value)}
-              required
-            >
-              <option value="">Elige una convocatoria</option>
-              {datos.convocatorias.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.codigo} · {c.provincia} ({c.estado})
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Vivienda
-            <select
-              value={vivienda}
-              onChange={(e) => setVivienda(e.target.value)}
-              disabled={convocatoria === ""}
-              required
-            >
-              <option value="">Elige una vivienda</option>
-              {viviendas.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.referencia} · {v.municipio} · {v.renta} €/mes
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {viviendaElegida && (
-            <p className="resumen">
-              {viviendaElegida.tipologia} · {viviendaElegida.superficie} m² · planta{" "}
-              {viviendaElegida.planta} · {viviendaElegida.renta} €/mes
-            </p>
-          )}
-        </fieldset>
-
-        <fieldset>
-          <legend>Tus datos</legend>
-
-          <label>
-            Nombre completo
-            <input value={nombre} onChange={(e) => setNombre(e.target.value)} required />
-          </label>
-
-          <label>
-            DNI
-            <input value={dni} onChange={(e) => setDni(e.target.value)} required />
-          </label>
-
-          <label>
-            Correo electrónico
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </label>
-
-          <label>
-            Teléfono
-            <input
-              type="tel"
-              value={telefono}
-              onChange={(e) => setTelefono(e.target.value)}
-            />
-          </label>
-        </fieldset>
-
-        <button type="submit" className="boton">Enviar solicitud</button>
-      </form>
+      <title>Solicitud · Teitos</title>
+      <h2>{estado.editandoId ? "Modificar mi solicitud" : "Solicitud de vivienda"}</h2>
+      {estado.editandoId && (
+        <p>
+          <button type="button" className="boton secundario" onClick={() => {
+              dispatch({ type: "cancelarEdicion" });
+              navigate("/mi-solicitud");
+            }}
+          >
+            Cancelar la modificación
+          </button>
+        </p>
+      )}
+      {contenido}
     </>
   );
 }
