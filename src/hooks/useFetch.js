@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 
-// Hace una petición de api/ con useEffect y devuelve sus estados:
-// cargando, error y datos (el «vacío» se mira en cada página con los datos).
 function useFetch(peticion, dependencias = []) {
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);

@@ -1,6 +1,5 @@
 import styles from "./StatusMessage.module.css";
 
-// Los tres estados de una petición: tipo = "cargando" | "error" | "vacio".
 function StatusMessage({ tipo, titulo, children, onReintentar }) {
   const textos = {
     cargando: "Cargando…",

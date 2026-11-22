@@ -22,7 +22,6 @@
   font-weight: 700;
 }
 
-/* El paso actual: fondo oscuro y negrita (no solo color). */
 .pasos li[aria-current="step"] {
   background: var(--color-texto);
   border-color: var(--color-texto);

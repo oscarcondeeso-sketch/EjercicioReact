@@ -7,12 +7,12 @@ export const MAX_VIVIENDAS = 5;
 const DATOS_VACIOS = { nombre: "", dni: "", email: "", telefono: "", personas: "1", ingresos: "" };
 
 const INICIAL = {
-  convocatoria: "",     // id de la convocatoria de la solicitud
-  viviendas: [],        // ids de vivienda en orden de preferencia
-  datos: DATOS_VACIOS,  // borrador del formulario
+  convocatoria: "",
+  viviendas: [],
+  datos: DATOS_VACIOS,
   paso: 0,
-  solicitudId: null,    // solicitud ya registrada en el servidor
-  editandoId: null,     // si no es null, al enviar se hace PUT
+  solicitudId: null,
+  editandoId: null,
 };
 
 function reducer(estado, accion) {
@@ -20,7 +20,6 @@ function reducer(estado, accion) {
     case "anadir": {
       const id = String(accion.vivienda.id);
       const convocatoria = String(accion.vivienda.convocatoriaId);
-      // Una solicitud es de una sola convocatoria: si cambia, se empieza de nuevo.
       if (convocatoria !== estado.convocatoria) {
         return { ...estado, convocatoria, viviendas: [id] };
       }
@@ -79,12 +78,10 @@ function cargar() {
 export function SeleccionProvider({ children }) {
   const [estado, dispatch] = useReducer(reducer, null, cargar);
 
-  // La selección y el borrador sobreviven a recargar la página.
   useEffect(() => {
     try {
       localStorage.setItem("teitos", JSON.stringify(estado));
     } catch {
-      // Sin localStorage (modo privado): solo se pierde al recargar.
     }
   }, [estado]);
 

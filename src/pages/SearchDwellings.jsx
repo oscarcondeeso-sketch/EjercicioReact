@@ -21,7 +21,6 @@ function SearchDwellings() {
   const viviendas = useFetch((signal) => getViviendasLibres(signal));
   const convocatorias = useFetch((signal) => getConvocatorias(signal));
 
-  // Todos los filtros van en la URL para poder pegarla en un correo.
   const texto = params.get("q") ?? "";
   const provincia = params.get("provincia") ?? "";
   const convocatoria = params.get("convocatoria") ?? "";
@@ -37,7 +36,6 @@ function SearchDwellings() {
         const nuevos = new URLSearchParams(anteriores);
         if (valor) nuevos.set(nombre, valor);
         else nuevos.delete(nombre);
-        // Si cambia un filtro, se vuelve a la primera página.
         if (nombre !== "pagina") nuevos.delete("pagina");
         return nuevos;
       },

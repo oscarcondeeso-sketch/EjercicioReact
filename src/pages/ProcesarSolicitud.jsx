@@ -17,7 +17,6 @@ function ProcesarSolicitud() {
   const navigate = useNavigate();
   const { estado, dispatch } = useSeleccion();
 
-  // El botón «Solicitar» de una tarjeta llega con ?convocatoria=X&vivienda=Y.
   useEffect(() => {
     const vivienda = params.get("vivienda");
     const convocatoria = params.get("convocatoria");
@@ -47,7 +46,6 @@ function ProcesarSolicitud() {
     if (estado.editandoId) {
       guardada = await modificarSolicitud(estado.editandoId, solicitud);
     } else {
-      // Una sola solicitud por persona y convocatoria.
       const previas = await buscarSolicitudesPorDni(solicitud.dni);
       if (previas.some((s) => String(s.convocatoriaId) === estado.convocatoria)) {
         throw new Error("Ya tienes una solicitud en esta convocatoria. Puedes modificarla en «Mi solicitud».");

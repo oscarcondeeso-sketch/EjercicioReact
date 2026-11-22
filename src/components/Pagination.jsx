@@ -3,7 +3,6 @@ import styles from "./Pagination.module.css";
 function Pagination({ pagina, totalPaginas, onPagina }) {
   if (totalPaginas <= 1) return null;
 
-  // Primera, última y las dos de alrededor de la actual.
   const numeros = [];
   for (let n = 1; n <= totalPaginas; n++) {
     if (n === 1 || n === totalPaginas || Math.abs(n - pagina) <= 2) numeros.push(n);

@@ -1,4 +1,3 @@
-// La URL del servidor se escribe solo aquí. Ningún componente hace fetch.
 const API_URL = "http://localhost:3001";
 
 async function pedir(ruta, { method = "GET", body, signal } = {}) {
@@ -15,11 +14,9 @@ async function pedir(ruta, { method = "GET", body, signal } = {}) {
   return texto ? JSON.parse(texto) : null;
 }
 
-// Convocatorias
 export const getConvocatorias = (signal) => pedir("/convocatorias", { signal });
 export const getConvocatoria = (id, signal) => pedir(`/convocatorias/${id}`, { signal });
 
-// Viviendas (las adjudicadas no salen en el buscador)
 export const getViviendasLibres = (signal) => pedir("/viviendas?adjudicada=false", { signal });
 export const getVivienda = (id, signal) => pedir(`/viviendas/${id}`, { signal });
 export const getViviendasDeConvocatoria = (convocatoriaId, signal) =>
@@ -27,7 +24,6 @@ export const getViviendasDeConvocatoria = (convocatoriaId, signal) =>
 export const contarViviendasLibres = async (signal) =>
   (await pedir("/viviendas?adjudicada=false&_page=1&_per_page=1", { signal })).items;
 
-// Solicitudes
 export const getSolicitud = (id, signal) => pedir(`/solicitudes/${id}`, { signal });
 export const buscarSolicitudesPorDni = (dni) => pedir(`/solicitudes?dni=${encodeURIComponent(dni)}`);
 export const crearSolicitud = (datos) => pedir("/solicitudes", { method: "POST", body: datos });

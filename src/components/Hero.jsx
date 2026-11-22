@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 
-// Los datos llegan de la página (Home), que los pide a la API.
 function Hero({ disponibles = "–", abiertas = "–", provincias = "–" }) {
   return (
     <section className="hero">

@@ -23,7 +23,6 @@
   text-decoration: underline;
 }
 
-/* La página actual se marca con fondo y negrita, no solo con color. */
 .paginacion button[aria-current="page"] {
   background: var(--color-texto);
   color: var(--color-superficie);

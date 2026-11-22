@@ -14,7 +14,6 @@ function DwellingPage() {
   const navigate = useNavigate();
   const { estado, dispatch } = useSeleccion();
 
-  // _embed no funciona con estos datos: se pide la vivienda y luego su convocatoria.
   const { datos, cargando, error, reintentar } = useFetch(
     async (signal) => {
       const vivienda = await getVivienda(id, signal);

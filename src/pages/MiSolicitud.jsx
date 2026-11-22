@@ -22,7 +22,6 @@ function MiSolicitud() {
   const [confirmarRetirar, setConfirmarRetirar] = useState(false);
   const [errorRetirar, setErrorRetirar] = useState(null);
 
-  // Se pide la solicitud y se une a mano con su convocatoria y sus viviendas.
   const { datos, cargando, error, reintentar } = useFetch(
     async (signal) => {
       if (!estado.solicitudId) return null;

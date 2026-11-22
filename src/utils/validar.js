@@ -2,7 +2,6 @@ import { ingresosValidos, limitesIngresos, rentaMaxima } from "../reglas/acceso.
 
 const LETRAS = "TRWAGMYFPDXBNJZSQVHLCKE";
 
-// DNI (12345678Z) o NIE (X1234567L) con su letra de control.
 export function dniValido(dni) {
   const valor = dni.toUpperCase().trim();
   if (!/^[XYZ0-9]\d{7}[A-Z]$/.test(valor)) return false;
@@ -10,7 +9,6 @@ export function dniValido(dni) {
   return LETRAS[numero % 23] === valor[8];
 }
 
-// Devuelve los errores de un paso del formulario ({} si está bien).
 export function validarPaso(paso, estado, viviendasElegidas) {
   const { datos } = estado;
   const errores = {};

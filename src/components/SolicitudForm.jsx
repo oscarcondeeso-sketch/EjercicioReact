@@ -7,7 +7,6 @@ import styles from "./SolicitudForm.module.css";
 
 const PASOS = ["Viviendas", "Tus datos", "Tu hogar", "Revisar y enviar"];
 
-// Formulario por pasos. El borrador vive en el contexto (y en localStorage).
 function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
   const { estado, dispatch } = useSeleccion();
   const { datos, paso } = estado;
@@ -23,7 +22,6 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
   const disponibles = viviendasLibres.filter((v) => !estado.viviendas.includes(String(v.id)));
   const errores = validarPaso(paso, estado, elegidas);
 
-  // Validación al vuelo: el error sale al salir del campo o al intentar avanzar.
   const errorDe = (campo) => (tocados[campo] || intentado ? errores[campo] : undefined);
 
   function cambiar(campo, valor) {
@@ -40,7 +38,6 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
     e.preventDefault();
     if (Object.keys(errores).length > 0) {
       setIntentado(true);
-      // Lleva el foco al primer campo con error.
       setTimeout(() => document.querySelector("[aria-invalid='true']")?.focus(), 0);
       return;
     }
@@ -61,7 +58,6 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
     }
   }
 
-  // Props comunes de un campo: valor, cambio, validación y accesibilidad.
   const campo = (nombre) => ({
     id: nombre,
     value: datos[nombre],

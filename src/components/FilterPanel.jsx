@@ -1,8 +1,6 @@
 import { ingresosValidos, limitesIngresos, rentaMaxima } from "../reglas/acceso.js";
 import styles from "./FilterPanel.module.css";
 
-// Los filtros del portal: personas, ingresos y accesibilidad
-// (la provincia está en la SearchBar). Personas e ingresos aplican la regla de acceso.
 function FilterPanel({ personas, ingresos, accesibilidad, onCambiar }) {
   const ingresosNum = Number(ingresos);
   const { minimo, maximo } = limitesIngresos(Number(personas));

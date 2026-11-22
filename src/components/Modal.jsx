@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import styles from "./Modal.module.css";
 
-// Modal accesible con <dialog>: showModal() atrapa el foco,
-// deja inerte el resto de la página y se cierra con Escape.
 function Modal({ abierto, titulo, onCerrar, children }) {
   const dialogo = useRef(null);
 
