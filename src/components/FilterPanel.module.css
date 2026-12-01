@@ -1,3 +1,4 @@
+/* Caja del panel: columnas que se adaptan al ancho */
 .panel {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
@@ -9,6 +10,7 @@
   border-radius: 12px;
 }
 
+/* Título del panel y etiquetas de cada campo */
 .panel legend {
   float: left;
   width: 100%;
@@ -23,6 +25,7 @@
   font-weight: 600;
 }
 
+/* Aviso de ingresos, a todo el ancho */
 .aviso {
   grid-column: 1 / -1;
   font-size: 14px;

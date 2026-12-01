@@ -21779,5 +21779,6 @@
       "descripcion": "Vivienda de 67 m² en València (Valencia). Tipología: 1 dormitorio."
     }
   ],
-  "solicitudes": []
+  "solicitudes": [],
+  "$schema": "./node_modules/json-server/schema.json"
 }

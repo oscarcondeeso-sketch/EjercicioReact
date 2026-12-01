@@ -11,16 +11,23 @@ import ordenar from "../utils/ordenar.js";
 import normalizar from "../utils/normalizar.js";
 import { cumpleRegla } from "../reglas/acceso.js";
 
+// Viviendas por página y tope del deslizador de precio.
 const POR_PAGINA = 12;
+const PRECIO_TOPE = 1570;
 
+// Buscador de viviendas: filtra, ordena y pagina los resultados.
+// Los filtros se guardan en la URL, salvo la vista y el precio máximo.
 function SearchDwellings() {
+  // Parámetros de la URL y estado propio: vista y precio máximo.
   const [params, setParams] = useSearchParams();
   const [vista, setVista] = useState("rejilla");
-  const [precioMax, setPrecioMax] = useState(1570);
+  const [precioMax, setPrecioMax] = useState(PRECIO_TOPE);
 
-  const viviendas = useFetch((signal) => getViviendasLibres(signal));
-  const convocatorias = useFetch((signal) => getConvocatorias(signal));
+  // Pide las viviendas libres y las convocatorias.
+  const viviendas = useFetch(getViviendasLibres);
+  const convocatorias = useFetch(getConvocatorias);
 
+  // Lee los filtros de la URL, con un valor por defecto si no están.
   const texto = params.get("q") ?? "";
   const provincia = params.get("provincia") ?? "";
   const convocatoria = params.get("convocatoria") ?? "";
@@ -30,19 +37,25 @@ function SearchDwellings() {
   const accesibilidad = params.get("accesibilidad") ?? "";
   const pagina = Number(params.get("pagina") ?? 1);
 
+  // Cambia un parámetro de la URL (o lo borra si está vacío).
+  // Si es un filtro, vuelve a la primera página.
   function cambiarParametro(nombre, valor) {
     setParams(
       (anteriores) => {
+        // Copia los parámetros actuales y pone o quita el que ha cambiado.
         const nuevos = new URLSearchParams(anteriores);
         if (valor) nuevos.set(nombre, valor);
         else nuevos.delete(nombre);
+        // Al cambiar un filtro vuelve a la página 1.
         if (nombre !== "pagina") nuevos.delete("pagina");
         return nuevos;
       },
+      // Solo cambiar de página crea una entrada en el historial; los filtros no.
       { replace: nombre !== "pagina" },
     );
   }
 
+  // Mientras cargan los datos o si falla algo, muestra solo el mensaje.
   if (viviendas.cargando || convocatorias.cargando) {
     return <StatusMessage tipo="cargando" titulo="Cargando viviendas…" />;
   }
@@ -60,27 +73,28 @@ function SearchDwellings() {
     );
   }
 
-  const listaConvocatorias = convocatorias.datos;
-  const provincias = [...new Set(listaConvocatorias.map((c) => c.provincia))].sort();
-  const convocatoriasDisponibles = listaConvocatorias.filter((c) =>
-    normalizar(c.provincia).includes(normalizar(provincia)),
+  // Prepara los textos para comparar, las provincias sin repetir
+  // y las convocatorias de la provincia escrita.
+  const q = normalizar(texto);
+  const p = normalizar(provincia);
+  const provincias = [...new Set(convocatorias.datos.map((c) => c.provincia))].sort();
+  const convocatoriasDisponibles = convocatorias.datos.filter((c) => normalizar(c.provincia).includes(p));
+
+  // Se queda con las viviendas que cumplen todos los filtros: texto, convocatoria, provincia,
+  // precio, accesibilidad y requisitos del hogar.
+  const filtradas = viviendas.datos.filter(
+    (v) =>
+      !v.adjudicada &&
+      [v.municipio, v.provincia, v.referencia].some((c) => normalizar(c).includes(q)) &&
+      (convocatoria === "" || String(v.convocatoriaId) === convocatoria) &&
+      normalizar(v.provincia).includes(p) &&
+      (v.renta ?? 0) <= precioMax &&
+      (accesibilidad === "" ||
+        (accesibilidad === "sin_datos" ? v.accesibilidad == null : v.accesibilidad === accesibilidad)) &&
+      cumpleRegla(v, Number(personas), Number(ingresos)),
   );
 
-  const q = normalizar(texto);
-  const filtradas = viviendas.datos.filter((v) => {
-    if (v.adjudicada) return false;
-    const coincideTexto = [v.municipio, v.provincia, v.referencia].some((c) => normalizar(c).includes(q));
-    const coincideConvocatoria = convocatoria === "" || String(v.convocatoriaId) === convocatoria;
-    const coincideProvincia = normalizar(v.provincia).includes(normalizar(provincia));
-    const coincidePrecio = (v.renta ?? 0) <= precioMax;
-    const coincideAccesibilidad =
-      accesibilidad === "" ||
-      (accesibilidad === "sin_datos" ? v.accesibilidad == null : v.accesibilidad === accesibilidad);
-    const coincideRegla = cumpleRegla(v, Number(personas), Number(ingresos));
-
-    return coincideTexto && coincideConvocatoria && coincideProvincia && coincidePrecio && coincideAccesibilidad && coincideRegla;
-  });
-
+  // Ordena, calcula las páginas (corrigiendo números fuera de rango) y corta la actual.
   const ordenadas = ordenar(filtradas, orden);
   const totalPaginas = Math.max(1, Math.ceil(ordenadas.length / POR_PAGINA));
   const paginaActual = Math.min(Math.max(1, pagina), totalPaginas);
@@ -90,6 +104,7 @@ function SearchDwellings() {
     <>
       <title>Buscar vivienda · Teitos</title>
       <h2>Buscar vivienda</h2>
+      {/* Barra de búsqueda: casi todo lo que se cambia va a la URL. */}
       <SearchBar
         provincia={provincia}
         onProvincia={(valor) => cambiarParametro("provincia", valor)}
@@ -106,8 +121,9 @@ function SearchDwellings() {
         onVista={setVista}
         precioMax={precioMax}
         onPrecioMax={setPrecioMax}
-        precioTope={1570}
+        precioTope={PRECIO_TOPE}
       />
+      {/* Filtros según el hogar. */}
       <FilterPanel
         personas={personas}
         ingresos={ingresos}
@@ -115,6 +131,7 @@ function SearchDwellings() {
         onCambiar={cambiarParametro}
       />
 
+      {/* Sin resultados: mensaje y botón para quitar los filtros. Con resultados: lista y paginación. */}
       {ordenadas.length === 0 ? (
         <StatusMessage tipo="vacio" titulo="Ninguna vivienda cumple estos filtros">
           <p>Prueba a quitar algún filtro o a buscar otro municipio.</p>
@@ -128,6 +145,7 @@ function SearchDwellings() {
           <Pagination
             pagina={paginaActual}
             totalPaginas={totalPaginas}
+            // Cambia de página y sube al principio.
             onPagina={(n) => {
               cambiarParametro("pagina", n > 1 ? String(n) : "");
               window.scrollTo(0, 0);

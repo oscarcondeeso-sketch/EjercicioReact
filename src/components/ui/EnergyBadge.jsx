@@ -1,3 +1,4 @@
+// Letra de eficiencia energética. Si no hay dato no se pinta.
 function EnergyBadge({ dwelling }) {
   if (!dwelling.eficiencia) return null;
 

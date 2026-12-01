@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Modal from "../components/Modal.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import useFetch from "../hooks/useFetch.js";
-import useSeleccion from "../hooks/useSeleccion.js";
+import { useSeleccion } from "../context/SeleccionContext.jsx";
 import { dniValido } from "../utils/validar.js";
 import {
   borrarSolicitud,
@@ -13,15 +13,21 @@ import {
   getViviendasDeConvocatoria,
 } from "../api/api.js";
 
+// Muestra la solicitud guardada, o un buscador por DNI si no hay ninguna.
+// Mientras la convocatoria está abierta deja modificarla o retirarla.
 function MiSolicitud() {
+  // Solicitud actual, navegación y ruta (trae el aviso de recién enviada).
   const { estado, dispatch } = useSeleccion();
   const navigate = useNavigate();
   const location = useLocation();
+  // Estado: DNI escrito y su error, ventana de retirar y error al retirar.
   const [dni, setDni] = useState("");
   const [errorDni, setErrorDni] = useState(null);
   const [confirmarRetirar, setConfirmarRetirar] = useState(false);
   const [errorRetirar, setErrorRetirar] = useState(null);
 
+  // Si hay una solicitud guardada la pide, junto con su convocatoria y las viviendas elegidas
+  // en su orden de preferencia.
   const { datos, cargando, error, reintentar } = useFetch(
     async (signal) => {
       if (!estado.solicitudId) return null;
@@ -36,12 +42,15 @@ function MiSolicitud() {
     [estado.solicitudId],
   );
 
+  // Busca una solicitud por DNI y, si existe, la deja como la actual.
   async function buscar(e) {
     e.preventDefault();
+    // No busca si el DNI está mal escrito.
     if (!dniValido(dni)) {
       setErrorDni("El DNI o NIE no es válido.");
       return;
     }
+    // Busca en el servidor: si encuentra una la guarda como actual y, si no, muestra el error.
     try {
       const encontradas = await buscarSolicitudesPorDni(dni.toUpperCase().trim());
       if (encontradas.length === 0) setErrorDni("No hay ninguna solicitud con ese DNI.");
@@ -54,6 +63,7 @@ function MiSolicitud() {
     }
   }
 
+  // Borra la solicitud del servidor y la olvida en este navegador.
   async function retirar() {
     try {
       await borrarSolicitud(estado.solicitudId);
@@ -65,8 +75,10 @@ function MiSolicitud() {
     }
   }
 
+  // Decide qué se muestra según la situación.
   let contenido;
   if (!estado.solicitudId) {
+    // No hay solicitud guardada: formulario para buscarla por DNI.
     contenido = (
       <form className="formulario" onSubmit={buscar} noValidate>
         <fieldset>
@@ -94,8 +106,10 @@ function MiSolicitud() {
       </form>
     );
   } else if (cargando) {
+    // Todavía se está pidiendo al servidor.
     contenido = <StatusMessage tipo="cargando" titulo="Cargando tu solicitud…" />;
   } else if (error?.message.startsWith("Error 404")) {
+    // Ya no existe en el servidor: permite olvidarla y buscar otra.
     contenido = (
       <StatusMessage tipo="vacio" titulo="No se encuentra tu solicitud">
         <p>Puede que se haya retirado o que se hayan reiniciado los datos.</p>
@@ -105,17 +119,21 @@ function MiSolicitud() {
       </StatusMessage>
     );
   } else if (error) {
+    // Cualquier otro error.
     contenido = <StatusMessage tipo="error" onReintentar={reintentar} />;
   } else {
+    // Solicitud encontrada: solo se puede modificar o retirar si la convocatoria sigue abierta.
     const { solicitud, convocatoria, elegidas } = datos;
     const abierta = convocatoria.estado === "abierta";
     contenido = (
       <>
+        {/* Aviso de éxito justo después de enviarla. */}
         {location.state?.recienEnviada && (
           <p className="hero" role="status">
             ✔ <strong>¡Solicitud registrada!</strong> Te escribiremos a {solicitud.datos.email} con el resultado.
           </p>
         )}
+        {/* Datos de la solicitud: convocatoria, viviendas y datos personales. */}
         <article className="tarjeta ficha">
           <h3>
             Convocatoria {convocatoria.codigo} · {convocatoria.provincia} ({convocatoria.estado})
@@ -137,6 +155,7 @@ function MiSolicitud() {
             {Number(solicitud.datos.ingresos).toLocaleString("es-ES")} €/año
           </p>
 
+          {/* Con el plazo abierto, botones para modificarla o retirarla; si no, un aviso. */}
           {abierta ? (
             <div className="hero-botones">
               <button
@@ -156,9 +175,11 @@ function MiSolicitud() {
           ) : (
             <p>El plazo de la convocatoria está cerrado: ya no se puede modificar ni retirar.</p>
           )}
+          {/* Error al retirarla, si lo hay. */}
           {errorRetirar && <p role="alert" className="error-texto">⚠ {errorRetirar}</p>}
         </article>
 
+        {/* Confirmación antes de retirar. */}
         <Modal abierto={confirmarRetirar} titulo="¿Retirar la solicitud?" onCerrar={() => setConfirmarRetirar(false)}>
           <p>Si la retiras, dejarás de participar en el sorteo de {convocatoria.codigo}. No se puede deshacer.</p>
           <div className="hero-botones">
@@ -174,6 +195,7 @@ function MiSolicitud() {
     );
   }
 
+  // Título y, debajo, el contenido elegido arriba.
   return (
     <>
       <title>Mi solicitud · Teitos</title>

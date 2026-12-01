@@ -1,3 +1,4 @@
+/* Caja de la ventana y separación de sus párrafos */
 .modal {
   width: min(520px, calc(100vw - 32px));
   padding: var(--espacio-5);
@@ -7,6 +8,7 @@
   color: var(--color-texto);
 }
 
+/* Fondo oscuro que tapa la página */
 .modal::backdrop {
   background: rgb(0 0 0 / 0.6);
 }

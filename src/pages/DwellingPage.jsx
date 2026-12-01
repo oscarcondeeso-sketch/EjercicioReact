@@ -5,15 +5,18 @@ import Rent from "../components/ui/Rent";
 import EnergyBadge from "../components/ui/EnergyBadge";
 import StatusMessage from "../components/StatusMessage.jsx";
 import useFetch from "../hooks/useFetch.js";
-import useSeleccion from "../hooks/useSeleccion.js";
-import { MAX_VIVIENDAS } from "../context/SeleccionContext.jsx";
+import { MAX_VIVIENDAS, useSeleccion } from "../context/SeleccionContext.jsx";
 import { getConvocatoria, getVivienda } from "../api/api.js";
 
+// Ficha de una vivienda. Permite añadirla a la solicitud o quitarla si está libre
+// y su convocatoria está abierta.
 function DwellingPage() {
+  // Id de la URL, función para cambiar de página y solicitud actual.
   const { id } = useParams();
   const navigate = useNavigate();
   const { estado, dispatch } = useSeleccion();
 
+  // Pide la vivienda y después su convocatoria, porque el id de esta viene en la vivienda.
   const { datos, cargando, error, reintentar } = useFetch(
     async (signal) => {
       const vivienda = await getVivienda(id, signal);
@@ -23,6 +26,7 @@ function DwellingPage() {
     [id],
   );
 
+  // Mensajes de carga, de vivienda inexistente (404) y de cualquier otro error.
   if (cargando) return <StatusMessage tipo="cargando" titulo="Cargando la vivienda…" />;
   if (error?.message.startsWith("Error 404")) {
     return (
@@ -33,6 +37,8 @@ function DwellingPage() {
   }
   if (error) return <StatusMessage tipo="error" onReintentar={reintentar} />;
 
+  // Calcula qué se puede hacer: si el plazo está abierto, si la vivienda ya está elegida,
+  // si la solicitud actual es de otra convocatoria y si ya está llena.
   const { vivienda, convocatoria } = datos;
   const abierta = convocatoria.estado === "abierta";
   const yaElegida = estado.viviendas.includes(String(vivienda.id));
@@ -41,6 +47,7 @@ function DwellingPage() {
 
   return (
     <>
+      {/* Título de la pestaña, enlace para volver y encabezado. */}
       <title>{`Vivienda ${vivienda.referencia} · Teitos`}</title>
       <p>
         <Link to="/viviendas">‹ Volver al buscador</Link>
@@ -50,6 +57,7 @@ function DwellingPage() {
       </h2>
 
       <article className="tarjeta ficha">
+        {/* Datos de la vivienda. */}
         <Badge dwelling={vivienda} />
         <Specs dwelling={vivienda} />
         <p>Dormitorios: {vivienda.dormitorios}</p>
@@ -57,6 +65,7 @@ function DwellingPage() {
         <Rent dwelling={vivienda} />
         <EnergyBadge dwelling={vivienda} />
 
+        {/* Avisos: planta alta sin ascensor y falta de datos de accesibilidad. */}
         {vivienda.ascensor === false && vivienda.planta >= 1 && (
           <p className="aviso">
             <strong>⚠ Atención:</strong> está en una {vivienda.planta}ª planta sin ascensor.
@@ -68,11 +77,14 @@ function DwellingPage() {
           </p>
         )}
 
+        {/* Descripción y enlace a su convocatoria. */}
         <p>{vivienda.descripcion}</p>
         <p>
           Convocatoria: <Link to={`/convocatorias/${convocatoria.id}`}>{convocatoria.codigo}</Link> ({convocatoria.estado})
         </p>
 
+        {/* Si se puede solicitar: botón para quitarla o añadirla (y pasar al formulario),
+            más los avisos de solicitud llena o de otra convocatoria. */}
         {!vivienda.adjudicada && abierta && (
           <div className="hero-botones">
             {yaElegida ? (
@@ -98,6 +110,7 @@ function DwellingPage() {
             )}
           </div>
         )}
+        {/* Si la vivienda está libre pero el plazo no está abierto, lo indica. */}
         {!abierta && !vivienda.adjudicada && <p>El plazo de esta convocatoria no está abierto.</p>}
       </article>
     </>

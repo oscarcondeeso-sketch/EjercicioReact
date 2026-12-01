@@ -1,3 +1,4 @@
+// Pie de página.
 function Footer() {
   return (
     <footer>

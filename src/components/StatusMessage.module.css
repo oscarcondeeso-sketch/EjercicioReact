@@ -1,3 +1,4 @@
+/* Caja del mensaje y su título */
 .mensaje {
   display: flex;
   flex-direction: column;
@@ -15,6 +16,7 @@
   font-weight: 700;
 }
 
+/* El borde izquierdo cambia según el tipo: punteado al cargar, a rayas si está vacío y rojo si hay error */
 .cargando {
   border-left-style: dotted;
 }

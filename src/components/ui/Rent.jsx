@@ -1,3 +1,4 @@
+// Renta mensual de la vivienda, o «Sin datos» si no se conoce.
 function Rent({ dwelling }) {
   return (
     <div className="rent">

@@ -1,10 +1,15 @@
 import { ingresosValidos, limitesIngresos, rentaMaxima } from "../reglas/acceso.js";
 import styles from "./FilterPanel.module.css";
 
+// Filtros del hogar: personas, ingresos y accesibilidad.
+// Avisa si los ingresos no están permitidos o, si lo están, de la renta máxima que se puede pagar.
 function FilterPanel({ personas, ingresos, accesibilidad, onCambiar }) {
+  // Pasa los ingresos a número y calcula los límites para ese número de personas.
   const ingresosNum = Number(ingresos);
   const { minimo, maximo } = limitesIngresos(Number(personas));
 
+  // Prepara el aviso: ingresos fuera de los límites o renta máxima que se puede pagar.
+  // Si no hay ingresos escritos, no hay aviso.
   let aviso = null;
   if (ingresosNum && !ingresosValidos(ingresosNum, Number(personas))) {
     aviso = `Con ${personas} ${personas === "1" ? "persona" : "personas"} los ingresos tienen que estar entre ${minimo.toLocaleString("es-ES")} € y ${maximo.toLocaleString("es-ES")} € al año.`;
@@ -16,6 +21,7 @@ function FilterPanel({ personas, ingresos, accesibilidad, onCambiar }) {
     <fieldset className={styles.panel}>
       <legend>Requisitos de tu hogar</legend>
 
+      {/* Personas del hogar. */}
       <label>
         Personas en la vivienda
         <select value={personas} onChange={(e) => onCambiar("personas", e.target.value)}>
@@ -27,6 +33,7 @@ function FilterPanel({ personas, ingresos, accesibilidad, onCambiar }) {
         </select>
       </label>
 
+      {/* Ingresos anuales. */}
       <label>
         Ingresos netos anuales del hogar (€)
         <input
@@ -39,6 +46,7 @@ function FilterPanel({ personas, ingresos, accesibilidad, onCambiar }) {
         />
       </label>
 
+      {/* Accesibilidad de la vivienda. */}
       <label>
         Medidas de accesibilidad
         <select value={accesibilidad} onChange={(e) => onCambiar("accesibilidad", e.target.value)}>
@@ -50,6 +58,7 @@ function FilterPanel({ personas, ingresos, accesibilidad, onCambiar }) {
         </select>
       </label>
 
+      {/* aria-live hace que el lector de pantalla lea el aviso cuando cambia. */}
       {aviso && <p className={styles.aviso} aria-live="polite">{aviso}</p>}
     </fieldset>
   );

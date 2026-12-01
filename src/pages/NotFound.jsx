@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+// Página que aparece cuando la URL no existe.
 function NotFound() {
   return (
     <>

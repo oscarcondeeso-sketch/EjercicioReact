@@ -1,25 +1,30 @@
 import Hero from "../components/Hero.jsx";
-import CallCard from "../components/CallCard.jsx";
+import ConvocatoriaList from "../components/ConvocatoriaList.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import useFetch from "../hooks/useFetch.js";
 import { contarViviendasLibres, getConvocatorias } from "../api/api.js";
 
+// Portada: estadísticas, pasos a seguir y convocatorias abiertas.
 function Home() {
-  const convocatorias = useFetch((signal) => getConvocatorias(signal));
-  const libres = useFetch((signal) => contarViviendasLibres(signal));
+  // Pide por separado las convocatorias y el número de viviendas libres.
+  const convocatorias = useFetch(getConvocatorias);
+  const libres = useFetch(contarViviendasLibres);
 
-  const lista = convocatorias.datos ?? [];
-  const abiertas = lista.filter((c) => c.estado === "abierta");
+  // De todas las convocatorias se queda con las abiertas.
+  const lista = convocatorias.datos;
+  const abiertas = lista?.filter((c) => c.estado === "abierta") ?? [];
 
   return (
     <>
       <title>Teitos · Portada</title>
+      {/* Presentación con las estadísticas. El Set cuenta las provincias sin repetir. */}
       <Hero
-        disponibles={libres.datos ?? undefined}
-        abiertas={convocatorias.datos ? abiertas.length : undefined}
-        provincias={convocatorias.datos ? new Set(lista.map((c) => c.provincia)).size : undefined}
+        disponibles={libres.datos}
+        abiertas={lista && abiertas.length}
+        provincias={lista && new Set(lista.map((c) => c.provincia)).size}
       />
 
+      {/* Explicación de los tres pasos para conseguir vivienda. */}
       <section className="seccion">
         <h2>¿Cómo funciona?</h2>
         <ol className="pasos">
@@ -41,20 +46,15 @@ function Home() {
         </ol>
       </section>
 
+      {/* Convocatorias abiertas, o el mensaje de carga, error o vacío que toque. */}
       <section className="seccion">
         <h2>Convocatorias abiertas</h2>
         {convocatorias.cargando && <StatusMessage tipo="cargando" titulo="Cargando convocatorias…" />}
         {convocatorias.error && <StatusMessage tipo="error" onReintentar={convocatorias.reintentar} />}
-        {convocatorias.datos && abiertas.length === 0 && (
+        {lista && abiertas.length === 0 && (
           <StatusMessage tipo="vacio" titulo="Ahora mismo no hay convocatorias abiertas" />
         )}
-        {abiertas.length > 0 && (
-          <div className="dwelling-list">
-            {abiertas.map((c) => (
-              <CallCard key={c.id} convocatoria={c} />
-            ))}
-          </div>
-        )}
+        {abiertas.length > 0 && <ConvocatoriaList convocatorias={abiertas} />}
       </section>
     </>
   );

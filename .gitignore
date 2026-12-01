@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencias, aplicación compilada y archivos locales
 node_modules
 dist
 dist-ssr

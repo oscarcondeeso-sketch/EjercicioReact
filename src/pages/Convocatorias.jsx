@@ -8,63 +8,54 @@ import { getConvocatorias } from "../api/api.js";
 import ordenar from "../utils/ordenar.js";
 import normalizar from "../utils/normalizar.js";
 
-
+// Buscador de convocatorias. El texto de provincia se guarda en la URL; el resto, en el estado.
 function Convocatorias() {
+  // Filtros: la provincia se lee de la URL; orden, vista y convocatoria son estado.
   const [params, setParams] = useSearchParams();
-  const texto =  params.get("provincia") ?? "";
+  const texto = params.get("provincia") ?? "";
   const [orden, setOrden] = useState("ninguno");
   const [vista, setVista] = useState("rejilla");
   const [convocatoria, setConvocatoria] = useState("");
-  const { datos, cargando, error, reintentar } = useFetch((signal) => getConvocatorias(signal));
+  // Pide las convocatorias al servidor.
+  const { datos: convocatorias, cargando, error, reintentar } = useFetch(getConvocatorias);
 
+  // Mientras carga o si falla, muestra solo el mensaje.
   if (cargando) return <StatusMessage tipo="cargando" titulo="Cargando convocatorias…" />;
   if (error) return <StatusMessage tipo="error" onReintentar={reintentar} />;
 
-  const convocatorias = { convocatorias: datos };
-  const provincia = normalizar(texto);
-  const provincias = [...new Set(convocatorias.convocatorias.map((c) => c.provincia))].sort();
-  const filtradas = convocatorias.convocatorias.filter((c) => {
-    const coincideTexto = [c.id, c.provincia, c.codigo].some((d) =>
-      normalizar(d).includes(provincia),
-    );
-    const coincideConvocatoria = convocatoria === "" || c.id === convocatoria;
-    return coincideTexto && coincideConvocatoria;
-  });
-
+  // Texto buscado sin tildes ni mayúsculas y lista de provincias sin repetir.
+  const q = normalizar(texto);
+  const provincias = [...new Set(convocatorias.map((c) => c.provincia))].sort();
+  // Filtra por texto (id, provincia o código) y por convocatoria, y después ordena.
+  const filtradas = convocatorias.filter(
+    (c) =>
+      [c.id, c.provincia, c.codigo].some((d) => normalizar(d).includes(q)) &&
+      (convocatoria === "" || c.id === convocatoria),
+  );
   const ordenadas = ordenar(filtradas, orden);
-
-  function cambiarBusqueda(valor) {
-    setParams(
-      (anteriores) => {
-        const nuevos = new URLSearchParams(anteriores);
-        if (valor) nuevos.set("provincia", valor);
-        else nuevos.delete("provincia");
-        return nuevos;
-      },
-      { replace: true },
-    );
-  }
 
   return (
     <>
       <title>Buscar convocatoria · Teitos</title>
+      {/* Barra de búsqueda. La provincia escrita se guarda en la URL. */}
       <SearchBar
         provincia={texto}
-        onProvincia={cambiarBusqueda}
+        onProvincia={(valor) => setParams(valor ? { provincia: valor } : {}, { replace: true })}
         provincias={provincias}
         convocatoria={convocatoria}
         onConvocatoria={setConvocatoria}
-        convocatorias={convocatorias.convocatorias}
+        convocatorias={convocatorias}
         orden={orden}
         onOrden={setOrden}
         total={ordenadas.length}
         vista={vista}
         onVista={setVista}
       />
+      {/* Resultados, o un mensaje si no hay ninguno. */}
       {ordenadas.length === 0 ? (
         <StatusMessage tipo="vacio" titulo="Ninguna convocatoria coincide con la búsqueda" />
       ) : (
-        <ConvocatoriaList dwellings={ordenadas} vista={vista} />
+        <ConvocatoriaList convocatorias={ordenadas} vista={vista} />
       )}
     </>
   );

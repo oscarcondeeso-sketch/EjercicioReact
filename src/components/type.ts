@@ -1,3 +1,4 @@
+// Forma de los datos de una vivienda.
 export interface Vivienda {
   id: number;
   referencia?: string;

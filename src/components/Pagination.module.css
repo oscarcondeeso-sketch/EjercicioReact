@@ -1,3 +1,4 @@
+/* Fila de botones centrada */
 .paginacion {
   display: flex;
   flex-wrap: wrap;
@@ -7,6 +8,7 @@
   margin-top: var(--espacio-5);
 }
 
+/* Botones: aspecto normal y con el ratón encima */
 .paginacion button {
   min-width: 44px;
   min-height: 44px;
@@ -23,6 +25,7 @@
   text-decoration: underline;
 }
 
+/* Página actual, resaltada */
 .paginacion button[aria-current="page"] {
   background: var(--color-texto);
   color: var(--color-superficie);
@@ -30,6 +33,7 @@
   font-weight: 700;
 }
 
+/* Botón desactivado */
 .paginacion button:disabled {
   opacity: 0.5;
   cursor: not-allowed;

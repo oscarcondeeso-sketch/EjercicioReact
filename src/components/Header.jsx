@@ -1,9 +1,11 @@
 import { NavLink } from "react-router-dom";
 
+// Cabecera con el logo y el menú principal.
 function Header() {
   return (
     <header className="cabecera">
       <div className="contenedor">
+        {/* Logo dibujado en SVG, nombre del portal y descripción oculta para lectores de pantalla. */}
         <div className="marca">
           <svg className="logo" viewBox="0 0 64 64" aria-hidden="true">
             <rect width="64" height="64" rx="14" fill="#59d499" />
@@ -16,6 +18,7 @@ function Header() {
           <h1>Teitos</h1>
           <p className="oculto">Portal de alquiler público asequible</p>
         </div>
+        {/* Menú. NavLink resalta el enlace de la página actual; «end» evita que Inicio salga siempre resaltado. */}
         <nav aria-label="Principal" className="menu">
           <NavLink to="/" end>Inicio</NavLink>
           <NavLink to="/viviendas">Buscar vivienda</NavLink>

@@ -1,3 +1,4 @@
+/* Barra de progreso: pasos en fila, con el actual en oscuro y los hechos tachados */
 .pasos {
   display: flex;
   flex-wrap: wrap;
@@ -33,6 +34,7 @@
   text-decoration: line-through;
 }
 
+/* Lista de viviendas elegidas */
 .preferencias {
   display: flex;
   flex-direction: column;
@@ -54,6 +56,7 @@
   overflow-wrap: anywhere;
 }
 
+/* Botones de subir, bajar y quitar */
 .botones {
   display: flex;
   gap: var(--espacio-1);
@@ -74,12 +77,14 @@
   cursor: not-allowed;
 }
 
+/* Mensajes de error */
 .error {
   color: var(--color-error);
   font-size: 14px;
   font-weight: 600;
 }
 
+/* Botones de anterior y siguiente */
 .navegacion {
   display: flex;
   flex-wrap: wrap;

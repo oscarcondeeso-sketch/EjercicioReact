@@ -1,50 +1,63 @@
 import { useState } from "react";
 import Modal from "./Modal.jsx";
-import useSeleccion from "../hooks/useSeleccion.js";
-import { MAX_VIVIENDAS } from "../context/SeleccionContext.jsx";
+import { MAX_VIVIENDAS, useSeleccion } from "../context/SeleccionContext.jsx";
 import { validarPaso } from "../utils/validar.js";
 import styles from "./SolicitudForm.module.css";
 
+// Nombres de los pasos del formulario.
 const PASOS = ["Viviendas", "Tus datos", "Tu hogar", "Revisar y enviar"];
 
+// Formulario de solicitud en 4 pasos. Los datos viven en el contexto;
+// aquí solo se guarda lo visual: campos tocados, confirmación y estado del envío.
 function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
+  // Datos de la solicitud y paso actual, que vienen del contexto.
   const { estado, dispatch } = useSeleccion();
   const { datos, paso } = estado;
+  // Estado propio del formulario: campos tocados, si se ha intentado avanzar,
+  // si se ve la confirmación, si se está enviando y el error del envío.
   const [tocados, setTocados] = useState({});
   const [intentado, setIntentado] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState(null);
 
+  // Convierte los ids elegidos en viviendas completas (manteniendo el orden de preferencia),
+  // calcula las que quedan por elegir y valida el paso actual.
   const elegidas = estado.viviendas
     .map((id) => viviendasLibres.find((v) => String(v.id) === id))
     .filter(Boolean);
   const disponibles = viviendasLibres.filter((v) => !estado.viviendas.includes(String(v.id)));
   const errores = validarPaso(paso, estado, elegidas);
 
+  // Error de un campo, solo si ya se ha tocado o se ha intentado avanzar.
   const errorDe = (campo) => (tocados[campo] || intentado ? errores[campo] : undefined);
+  // Atributos de accesibilidad que marcan un campo con error.
+  const aria = (nombre) =>
+    errorDe(nombre) ? { "aria-invalid": true, "aria-describedby": `${nombre}-error` } : {};
 
-  function cambiar(campo, valor) {
-    dispatch({ type: "dato", campo, valor });
-  }
-
+  // Cambia de paso y limpia los errores mostrados.
   function irAPaso(nuevo) {
     setIntentado(false);
     setTocados({});
     dispatch({ type: "paso", paso: nuevo });
   }
 
+  // Valida el paso actual: si hay errores lleva el foco al primero; si no, avanza
+  // o, en el último paso, pide confirmación.
   function siguiente(e) {
     e.preventDefault();
+    // Con errores no avanza. El setTimeout espera a que se pinten para poder enfocar el primero.
     if (Object.keys(errores).length > 0) {
       setIntentado(true);
       setTimeout(() => document.querySelector("[aria-invalid='true']")?.focus(), 0);
       return;
     }
+    // Sin errores pasa al siguiente paso o, si es el último, abre la confirmación.
     if (paso < PASOS.length - 1) irAPaso(paso + 1);
     else setConfirmar(true);
   }
 
+  // Envía la solicitud y, si falla, muestra el error y cierra la confirmación.
   async function enviar() {
     setEnviando(true);
     setErrorEnvio(null);
@@ -58,15 +71,16 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
     }
   }
 
+  // Devuelve las props que comparten los campos: id, valor, eventos y accesibilidad.
   const campo = (nombre) => ({
     id: nombre,
     value: datos[nombre],
-    onChange: (e) => cambiar(nombre, e.target.value),
+    onChange: (e) => dispatch({ type: "dato", campo: nombre, valor: e.target.value }),
     onBlur: () => setTocados((t) => ({ ...t, [nombre]: true })),
-    "aria-invalid": errorDe(nombre) ? true : undefined,
-    "aria-describedby": errorDe(nombre) ? `${nombre}-error` : undefined,
+    ...aria(nombre),
   });
 
+  // Pinta el mensaje de error de un campo, si lo tiene.
   const mensajeError = (nombre) =>
     errorDe(nombre) && (
       <span id={`${nombre}-error`} className={styles.error}>
@@ -74,10 +88,12 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
       </span>
     );
 
+  // Convocatoria seleccionada, para mostrar sus datos en el resumen.
   const convocatoriaElegida = convocatorias.find((c) => String(c.id) === estado.convocatoria);
 
   return (
     <>
+      {/* Barra de progreso: marca el paso actual y los completados. */}
       <ol className={styles.pasos}>
         {PASOS.map((nombre, i) => (
           <li key={nombre} aria-current={i === paso ? "step" : undefined} className={i < paso ? styles.hecho : ""}>
@@ -87,18 +103,20 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
         ))}
       </ol>
 
+      {/* noValidate desactiva los avisos del navegador: se usan los propios. */}
       <form className="formulario" onSubmit={siguiente} noValidate>
+        {/* Paso 1: convocatoria y viviendas. */}
         {paso === 0 && (
           <fieldset>
             <legend>1. Elige las viviendas por orden de preferencia</legend>
+            {/* Selector de convocatoria. Al cambiarla se vacían las viviendas elegidas. */}
             <label>
               Convocatoria
               <select
                 id="convocatoria"
                 value={estado.convocatoria}
                 onChange={(e) => dispatch({ type: "convocatoria", id: e.target.value })}
-                aria-invalid={errorDe("convocatoria") ? true : undefined}
-                aria-describedby={errorDe("convocatoria") ? "convocatoria-error" : undefined}
+                {...aria("convocatoria")}
               >
                 <option value="">Elige una convocatoria abierta</option>
                 {convocatorias.map((c) => (
@@ -110,6 +128,7 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
               {mensajeError("convocatoria")}
             </label>
 
+            {/* Viviendas elegidas, con botones para subirlas, bajarlas o quitarlas. */}
             {elegidas.length > 0 && (
               <ol className={styles.preferencias}>
                 {elegidas.map((v, i) => (
@@ -127,6 +146,7 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
               </ol>
             )}
 
+            {/* Desplegable para añadir otra vivienda; desaparece al llegar al máximo. */}
             {estado.convocatoria && elegidas.length < MAX_VIVIENDAS && (
               <label>
                 Añadir vivienda (máximo {MAX_VIVIENDAS})
@@ -137,8 +157,7 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
                     const v = viviendasLibres.find((x) => String(x.id) === e.target.value);
                     if (v) dispatch({ type: "anadir", vivienda: v });
                   }}
-                  aria-invalid={errorDe("viviendas") ? true : undefined}
-                  aria-describedby={errorDe("viviendas") ? "viviendas-error" : undefined}
+                  {...aria("viviendas")}
                 >
                   <option value="">Elige una vivienda</option>
                   {disponibles.map((v) => (
@@ -153,6 +172,7 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
           </fieldset>
         )}
 
+        {/* Paso 2: datos personales. campo() da a cada input su valor y sus eventos. */}
         {paso === 1 && (
           <fieldset>
             <legend>2. Tus datos</legend>
@@ -179,6 +199,7 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
           </fieldset>
         )}
 
+        {/* Paso 3: personas e ingresos del hogar. */}
         {paso === 2 && (
           <fieldset>
             <legend>3. Tu hogar</legend>
@@ -200,6 +221,7 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
           </fieldset>
         )}
 
+        {/* Paso 4: resumen de todo lo rellenado antes de enviar. */}
         {paso === 3 && (
           <fieldset>
             <legend>4. Revisa tu solicitud</legend>
@@ -222,12 +244,14 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
           </fieldset>
         )}
 
+        {/* Error al enviar, si lo hay. */}
         {errorEnvio && (
           <p role="alert" className={styles.error}>
             ⚠ {errorEnvio}
           </p>
         )}
 
+        {/* Botones para volver y avanzar. El texto cambia en el último paso y al editar. */}
         <div className={styles.navegacion}>
           {paso > 0 && (
             <button type="button" className="boton secundario" onClick={() => irAPaso(paso - 1)}>
@@ -240,6 +264,7 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
         </div>
       </form>
 
+      {/* Ventana de confirmación antes de enviar. */}
       <Modal abierto={confirmar} titulo="¿Confirmas la solicitud?" onCerrar={() => setConfirmar(false)}>
         <p>
           Vas a {estado.editandoId ? "modificar tu solicitud" : "enviar tu solicitud"} para {elegidas.length}{" "}
