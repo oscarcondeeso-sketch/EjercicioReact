@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Modal from "./Modal.jsx";
 import { MAX_VIVIENDAS, useSeleccion } from "../context/SeleccionContext.jsx";
 import { useSesion } from "../context/SesionContext.jsx";
@@ -22,13 +22,15 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState(null);
   const { usuario } = useSesion();
+  const precargadoPara = useRef(null);
 
   useEffect(() => {
-    if (!usuario) return;
+    if (!usuario || precargadoPara.current === usuario.id) return;
+    precargadoPara.current = usuario.id;
     const nombre = usuario.user_metadata?.nombre;
     if (!datos.nombre && nombre) dispatch({ type: "dato", campo: "nombre", valor: nombre });
     if (!datos.email && usuario.email) dispatch({ type: "dato", campo: "email", valor: usuario.email });
-  }, [usuario?.id, dispatch]);
+  }, [usuario, datos.nombre, datos.email, dispatch]);
 
   // Convierte los ids elegidos en viviendas completas (manteniendo el orden de preferencia),
   // calcula las que quedan por elegir y valida el paso actual.
