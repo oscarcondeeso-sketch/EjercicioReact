@@ -1,13 +1,14 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { cerrarSesion } from "../api/auth.js";
 import { useSesion } from "../context/SesionContext.jsx";
+import { nombreDeUsuario } from "../utils/sesion.js";
 import styles from "./Header.module.css";
 
 // Cabecera con el logo y el menú principal.
 function Header() {
   const { usuario, cargando } = useSesion();
   const navigate = useNavigate();
-  const nombre = usuario?.user_metadata?.nombre || usuario?.email || "";
+  const nombre = nombreDeUsuario(usuario) || usuario?.email || "";
 
   async function salir() {
     try {

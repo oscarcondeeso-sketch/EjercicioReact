@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Modal from "./Modal.jsx";
 import { MAX_VIVIENDAS, useSeleccion } from "../context/SeleccionContext.jsx";
 import { useSesion } from "../context/SesionContext.jsx";
+import { nombreDeUsuario } from "../utils/sesion.js";
 import { validarPaso } from "../utils/validar.js";
 import styles from "./SolicitudForm.module.css";
 
@@ -27,7 +28,7 @@ function SolicitudForm({ convocatorias, viviendasLibres, onEnviar }) {
   useEffect(() => {
     if (!usuario || precargadoPara.current === usuario.id) return;
     precargadoPara.current = usuario.id;
-    const nombre = usuario.user_metadata?.nombre;
+    const nombre = nombreDeUsuario(usuario);
     if (!datos.nombre && nombre) dispatch({ type: "dato", campo: "nombre", valor: nombre });
     if (!datos.email && usuario.email) dispatch({ type: "dato", campo: "email", valor: usuario.email });
   }, [usuario, datos.nombre, datos.email, dispatch]);
