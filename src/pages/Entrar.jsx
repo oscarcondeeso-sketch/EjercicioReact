@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import BotonGoogle from "../components/BotonGoogle.jsx";
 import CampoAcceso from "../components/CampoAcceso.jsx";
 import { iniciarSesion } from "../api/auth.js";
 import { useSesion } from "../context/SesionContext.jsx";
@@ -79,6 +80,7 @@ function Entrar() {
             ⚠ {error}
           </p>
         )}
+        <BotonGoogle destino={destino} />
         <p className={styles.pie}>
           ¿No tienes cuenta? <Link to={`/registro${consultaVolver(params)}`}>Crear una cuenta</Link>
         </p>

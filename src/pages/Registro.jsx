@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import BotonGoogle from "../components/BotonGoogle.jsx";
 import CampoAcceso from "../components/CampoAcceso.jsx";
 import { registrarse } from "../api/auth.js";
 import { useSesion } from "../context/SesionContext.jsx";
@@ -110,6 +111,7 @@ function Registro() {
             ⚠ {error}
           </p>
         )}
+        {!pendienteConfirmar && <BotonGoogle destino={destino} />}
         <p className={styles.pie}>
           ¿Ya tienes cuenta? <Link to={`/entrar${consultaVolver(params)}`}>Entrar</Link>
         </p>

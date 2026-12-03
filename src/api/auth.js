@@ -42,4 +42,12 @@ export async function registrarse(nombre, correo, contrasena) {
 export const iniciarSesion = (correo, contrasena) =>
   ejecutar(supabase.auth.signInWithPassword({ email: correo, password: contrasena }));
 
+export const iniciarSesionConGoogle = (destino) =>
+  ejecutar(
+    supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}${destino}` },
+    }),
+  );
+
 export const cerrarSesion = () => ejecutar(supabase.auth.signOut());
