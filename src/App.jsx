@@ -8,6 +8,7 @@ import ConvocatoriaPage from "./pages/ConvocatoriaPage.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import ProcesarSolicitud from "./pages/ProcesarSolicitud.jsx";
 import MiSolicitud from "./pages/MiSolicitud.jsx";
+import RutaPrivada from "./components/RutaPrivada.jsx";
 
 // Define las rutas: qué página se muestra en cada URL, todas dentro de Layout.
 function App() {
@@ -23,8 +24,10 @@ function App() {
         <Route path="convocatorias" element={<Convocatorias />} />
         <Route path="convocatorias/:id" element={<ConvocatoriaPage />} />
         {/* Formulario de solicitud y consulta de la ya enviada. */}
-        <Route path="solicitud" element={<ProcesarSolicitud />} />
-        <Route path="mi-solicitud" element={<MiSolicitud />} />
+        <Route element={<RutaPrivada />}>
+          <Route path="solicitud" element={<ProcesarSolicitud />} />
+          <Route path="mi-solicitud" element={<MiSolicitud />} />
+        </Route>
         {/* Cualquier otra URL: página de error. */}
         <Route path="*" element={<NotFound />} />
       </Route>
