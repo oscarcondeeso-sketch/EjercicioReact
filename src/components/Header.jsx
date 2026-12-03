@@ -1,7 +1,23 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { cerrarSesion } from "../api/auth.js";
+import { useSesion } from "../context/SesionContext.jsx";
+import styles from "./Header.module.css";
 
 // Cabecera con el logo y el menú principal.
 function Header() {
+  const { usuario, cargando } = useSesion();
+  const navigate = useNavigate();
+  const nombre = usuario?.user_metadata?.nombre || usuario?.email || "";
+
+  async function salir() {
+    try {
+      await cerrarSesion();
+    } catch {
+      return;
+    }
+    navigate("/");
+  }
+
   return (
     <header className="cabecera">
       <div className="contenedor">
@@ -26,6 +42,27 @@ function Header() {
           <NavLink to="/solicitud">Solicitud</NavLink>
           <NavLink to="/mi-solicitud">Mi solicitud</NavLink>
         </nav>
+        {!cargando && (
+          <div className={styles.sesion}>
+            {usuario ? (
+              <>
+                <span className={styles.inicial} aria-hidden="true">
+                  {nombre.charAt(0)}
+                </span>
+                <span className={styles.nombre} title={nombre}>
+                  {nombre}
+                </span>
+                <button type="button" className={styles.salir} onClick={salir}>
+                  Salir
+                </button>
+              </>
+            ) : (
+              <NavLink to="/entrar" className={styles.entrar}>
+                Entrar
+              </NavLink>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );
